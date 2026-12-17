@@ -1,0 +1,185 @@
+// Paste your deployed Google Apps Script Web App URL here:
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyrdMbevxigU1YVHBAyEoArWMh5Q3TxtkRqp-yJyDdUJygITaNQy5eZLGAqiiKqwjfC3Q/exec";
+const LOCAL_STORAGE_KEY = "blood_donation_demo_donors";
+
+const donorForm = document.getElementById("donorForm");
+const submitBtn = document.getElementById("submitBtn");
+const formStatus = document.getElementById("formStatus");
+const modeBadge = document.getElementById("modeBadge");
+const donorTableBody = document.getElementById("donorTableBody");
+const filterBloodGroup = document.getElementById("filterBloodGroup");
+const refreshBtn = document.getElementById("refreshBtn");
+
+let allDonors = [];
+
+function isGoogleSheetConfigured() {
+    return (
+        GOOGLE_SCRIPT_URL.startsWith("https://script.google.com/") &&
+        GOOGLE_SCRIPT_URL !== "YOUR_GOOGLE_APPS_SCRIPT_URL"
+    );
+}
+
+function updateConnectionBadge() {
+    if (isGoogleSheetConfigured()) {
+        modeBadge.textContent = "Connected to Google Sheets";
+        modeBadge.classList.add("connected");
+    } else {
+        modeBadge.textContent = "Demo Mode (Local Browser Storage) — add Google Script URL in script.js";
+        modeBadge.classList.remove("connected");
+    }
+}
+
+function showStatus(message, type) {
+    formStatus.textContent = message;
+    formStatus.className = `status-message ${type}`;
+}
+
+function getFormPayload() {
+    const formData = new FormData(donorForm);
+    return {
+        timestamp: new Date().toLocaleString(),
+        fullName: formData.get("fullName").trim(),
+        phone: formData.get("phone").trim(),
+        age: Number(formData.get("age")),
+        bloodGroup: formData.get("bloodGroup"),
+        email: formData.get("email").trim(),
+        weight: Number(formData.get("weight")),
+        height: Number(formData.get("height")),
+        donatedBefore: formData.get("donatedBefore"),
+        certificate: formData.get("certificate")
+    };
+}
+
+function getLocalDonors() {
+    try {
+        return JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)) || [];
+    } catch {
+        return [];
+    }
+}
+
+function saveLocalDonor(donor) {
+    const donors = getLocalDonors();
+    donors.unshift(donor);
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(donors));
+}
+
+async function saveToGoogleSheet(donor) {
+    // Using text/plain avoids CORS preflight (OPTIONS) which Apps Script does not handle.
+    const response = await fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(donor)
+    });
+
+    if (!response.ok) {
+        throw new Error(`Server returned status ${response.status}`);
+    }
+
+    const result = await response.json();
+    if (result.status !== "success") {
+        throw new Error(result.message || "Failed to save to Google Sheet.");
+    }
+}
+
+function renderDonors() {
+    const selectedGroup = filterBloodGroup.value;
+    const filtered = selectedGroup === "ALL"
+        ? allDonors
+        : allDonors.filter((donor) => donor.bloodGroup === selectedGroup);
+
+    donorTableBody.innerHTML = "";
+
+    if (filtered.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 5;
+        cell.className = "empty-row";
+        cell.textContent = "No donors found for this selection.";
+        row.appendChild(cell);
+        donorTableBody.appendChild(row);
+        return;
+    }
+
+    filtered.forEach((donor) => {
+        const row = document.createElement("tr");
+
+        const nameCell = document.createElement("td");
+        nameCell.textContent = donor.fullName;
+
+        const groupCell = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = "blood-badge";
+        badge.textContent = donor.bloodGroup;
+        groupCell.appendChild(badge);
+
+        const ageCell = document.createElement("td");
+        ageCell.textContent = donor.age;
+
+        const phoneCell = document.createElement("td");
+        phoneCell.textContent = donor.phone;
+
+        const donatedCell = document.createElement("td");
+        donatedCell.textContent = donor.donatedBefore;
+
+        row.append(nameCell, groupCell, ageCell, phoneCell, donatedCell);
+        donorTableBody.appendChild(row);
+    });
+}
+
+async function loadDonors() {
+    donorTableBody.innerHTML = `<tr><td colspan="5" class="empty-row">Loading donors...</td></tr>`;
+
+    if (!isGoogleSheetConfigured()) {
+        allDonors = getLocalDonors();
+        renderDonors();
+        return;
+    }
+
+    try {
+        const response = await fetch(GOOGLE_SCRIPT_URL);
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        const data = await response.json();
+        allDonors = Array.isArray(data.donors) ? data.donors : [];
+        renderDonors();
+    } catch (error) {
+        donorTableBody.innerHTML = `<tr><td colspan="5" class="empty-row">Could not load donors from Google Sheet (${error.message}).</td></tr>`;
+    }
+}
+
+donorForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const donor = getFormPayload();
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Saving...";
+    formStatus.className = "status-message";
+
+    try {
+        if (isGoogleSheetConfigured()) {
+            await saveToGoogleSheet(donor);
+            showStatus("Registration successful! Your details were saved to Google Sheets.", "success");
+        } else {
+            saveLocalDonor(donor);
+            showStatus("Saved in Demo Mode (localStorage). Add your Google Apps Script URL in script.js to store in Google Sheets.", "success");
+        }
+
+        donorForm.reset();
+        await loadDonors();
+    } catch (error) {
+        showStatus(`Could not save registration: ${error.message}`, "error");
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit Registration";
+    }
+});
+
+filterBloodGroup.addEventListener("change", renderDonors);
+refreshBtn.addEventListener("click", loadDonors);
+
+updateConnectionBadge();
+loadDonors();

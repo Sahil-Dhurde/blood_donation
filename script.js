@@ -194,6 +194,29 @@ if (refreshBtn) {
     refreshBtn.addEventListener("click", loadDonors);
 }
 
+// Header scroll shadow and mobile hamburger menu
+function initHeader() {
+    const header = document.getElementById("siteHeader");
+    const menuToggle = document.getElementById("menuToggle");
+    const siteNav = document.getElementById("siteNav");
+
+    if (header) {
+        const onScroll = () => {
+            header.classList.toggle("scrolled", window.scrollY > 12);
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+    }
+
+    if (menuToggle && siteNav) {
+        menuToggle.addEventListener("click", () => {
+            const isOpen = siteNav.classList.toggle("open");
+            menuToggle.classList.toggle("open", isOpen);
+            menuToggle.setAttribute("aria-expanded", String(isOpen));
+        });
+    }
+}
+
 // Scroll reveal animation for cards and sections
 function initScrollReveal() {
     const revealItems = document.querySelectorAll(".reveal");
@@ -219,7 +242,7 @@ function initScrollReveal() {
     revealItems.forEach((el) => observer.observe(el));
 }
 
-// Smooth 3D mouse-tracking tilt on .card-3d elements
+// Smooth 3D mouse-tracking tilt + specular spotlight on .card-3d elements
 function init3DTilt() {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReducedMotion || "ontouchstart" in window) return;
@@ -230,11 +253,15 @@ function init3DTilt() {
 
         card.addEventListener("mousemove", (event) => {
             const rect = card.getBoundingClientRect();
-            const x = (event.clientX - rect.left) / rect.width - 0.5;
-            const y = (event.clientY - rect.top) / rect.height - 0.5;
+            const px = ((event.clientX - rect.left) / rect.width) * 100;
+            const py = ((event.clientY - rect.top) / rect.height) * 100;
+            const x = px / 100 - 0.5;
+            const y = py / 100 - 0.5;
             const rotateX = (-y * maxTilt).toFixed(2);
             const rotateY = (x * maxTilt).toFixed(2);
 
+            card.style.setProperty("--mx", `${px.toFixed(1)}%`);
+            card.style.setProperty("--my", `${py.toFixed(1)}%`);
             card.style.transform = `perspective(950px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
         });
 
@@ -257,7 +284,7 @@ function initHeroOrb3D() {
         const rect = hero.getBoundingClientRect();
         const x = (event.clientX - rect.left) / rect.width - 0.5;
         const y = (event.clientY - rect.top) / rect.height - 0.5;
-        stage.style.transform = `rotateX(${(-y * 18).toFixed(2)}deg) rotateY(${(x * 18).toFixed(2)}deg)`;
+        stage.style.transform = `rotateX(${(-y * 20).toFixed(2)}deg) rotateY(${(x * 20).toFixed(2)}deg)`;
     });
 
     hero.addEventListener("mouseleave", () => {
@@ -288,6 +315,7 @@ function initPageTransitions() {
 
 updateConnectionBadge();
 loadDonors();
+initHeader();
 initScrollReveal();
 init3DTilt();
 initHeroOrb3D();

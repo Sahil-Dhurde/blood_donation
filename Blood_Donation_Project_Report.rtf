@@ -1,0 +1,141 @@
+{\rtf1\ansi\deff0
+{\fonttbl{\f0\fswiss\fcharset0 Calibri;}{\f1\fmodern\fcharset0 Consolas;}}
+{\colortbl;\red198\green40\blue40;\red34\green34\blue34;\red102\green102\blue102;\red245\green245\blue245;\red255\green240\blue243;\red46\green125\blue50;}
+\margl1440\margr1440\margt1440\margb1440
+{\footer \pard\qc\f0\fs20\cf3 Made by Sahil\par}
+
+\pard\qc\sb400\sa120\f0\fs44\b\cf1 BLOOD DONATION PORTAL\par
+\pard\qc\sa80\f0\fs26\b\cf2 Web-Based Donor Registration & Search System Using Google Sheets\par
+\pard\qc\sa300\f0\fs22\cf3 College Mini Project Documentation\par
+
+\pard\qc\sa400\f0\fs22\cf2
+{\b Submitted by:} Sahil Dhurde\line
+{\b Institution:} Shri Sant Gajanan Maharaj College of Engineering, Shegaon\line
+{\b Technology Stack:} HTML5, CSS3, Vanilla JavaScript, Google Apps Script, Google Sheets, Vercel\par
+
+\pard\sb200\sa100\f0\fs28\b\cf1 1. Project Overview\par
+\pard\sa140\f0\fs22\cf2
+The {\b Blood Donation Portal} is a lightweight, responsive web application built solely with {\b HTML, CSS, and Vanilla JavaScript} on the frontend and powered by {\b Google Sheets} (via Google Apps Script) as a serverless cloud database. It allows willing blood donors to register online and enables patients or coordinators to filter and find matching donors immediately without maintaining any paid backend server or SQL database.\par
+
+\pard\sa140\f0\fs22\cf2
+The portal also includes an automatic {\b Demo Mode} fallback using browser {\f1 localStorage} whenever a Google Apps Script URL is not configured, making it easy to test locally and demonstrate offline or online.\par
+
+\pard\sb200\sa100\f0\fs28\b\cf1 2. Objectives\par
+\pard\li360\fi-180\sa60\f0\fs22\cf2 \bullet\tab Provide a simple, accessible interface for blood donor registration.\par
+\pard\li360\fi-180\sa60\f0\fs22\cf2 \bullet\tab Enforce basic donor eligibility checks (age 18-65, minimum weight 45 kg, 10-digit phone number).\par
+\pard\li360\fi-180\sa60\f0\fs22\cf2 \bullet\tab Store all donor submissions reliably in Google Sheets with timestamps and concurrency locking.\par
+\pard\li360\fi-180\sa60\f0\fs22\cf2 \bullet\tab Display live registered donors on the website with instant blood-group filtering.\par
+\pard\li360\fi-180\sa140\f0\fs22\cf2 \bullet\tab Host the frontend globally for free using static deployment on Vercel (and GitHub Pages).\par
+
+\pard\sb200\sa100\f0\fs28\b\cf1 3. Technology Stack & Tools\par
+\trowd\trgaph108\trleft0
+\clcbpat5\cellx2800\clcbpat5\cellx9360
+\pard\intbl\f0\fs21\b\cf1 Layer / Component\cell\pard\intbl\f0\fs21\b\cf1 Technology Used & Purpose\cell\row
+\trowd\trgaph108\trleft0
+\cellx2800\cellx9360
+\pard\intbl\f0\fs20\b\cf2 Frontend Structure\cell\pard\intbl\f0\fs20\cf2 HTML5 ({\f1 index.html}) - semantic layout, form validation, SVG graphics, donor table.\cell\row
+\trowd\trgaph108\trleft0
+\cellx2800\cellx9360
+\pard\intbl\f0\fs20\b\cf2 Styling & Layout\cell\pard\intbl\f0\fs20\cf2 CSS3 ({\f1 style.css}) - responsive CSS Grid, sticky navigation, badges, mobile breakpoints.\cell\row
+\trowd\trgaph108\trleft0
+\cellx2800\cellx9360
+\pard\intbl\f0\fs20\b\cf2 Client Logic\cell\pard\intbl\f0\fs20\cf2 Vanilla JavaScript ({\f1 script.js}) - Fetch API POST/GET, DOM rendering, filtering, Demo Mode.\cell\row
+\trowd\trgaph108\trleft0
+\cellx2800\cellx9360
+\pard\intbl\f0\fs20\b\cf2 Backend API\cell\pard\intbl\f0\fs20\cf2 Google Apps Script ({\f1 google-apps-script.js}) - {\f1 doPost(e)} and {\f1 doGet()} REST endpoints.\cell\row
+\trowd\trgaph108\trleft0
+\cellx2800\cellx9360
+\pard\intbl\f0\fs20\b\cf2 Cloud Database\cell\pard\intbl\f0\fs20\cf2 Google Sheets - automatic {\f1 Donors} tab storing 10 structured columns per registration.\cell\row
+\trowd\trgaph108\trleft0
+\cellx2800\cellx9360
+\pard\intbl\f0\fs20\b\cf2 Hosting & Version Control\cell\pard\intbl\f0\fs20\cf2 Git, GitHub, and Vercel ({\f1 vercel.json}, {\f1 .vercelignore}) for continuous HTTPS deployment.\cell\row
+
+\pard\sb220\sa100\f0\fs28\b\cf1 4. Project File Structure\par
+\pard\sa120\f1\fs19\cf2
+Blood_Donation/\line
+|-- index.html              (Main portal page, registration form, donor table)\line
+|-- style.css               (Responsive styling, cards, badges, mobile layout)\line
+|-- script.js               (Form submit, blood-group filter, Google Sheets fetch)\line
+|-- google-apps-script.js   (Apps Script backend for Google Sheets)\line
+|-- vercel.json             (Vercel static outputDirectory & security headers)\line
+|-- .vercelignore           (Excludes backend script & docs from public deploy)\line
+|-- .gitignore              (Excludes .vercel and OS temporary files from Git)\line
+|-- .nojekyll               (Bypasses Jekyll when served on GitHub Pages)\line
+|-- README.md               (Setup and deployment documentation)\par
+
+\pard\sb200\sa100\f0\fs28\b\cf1 5. System Architecture & Data Flow\par
+\pard\sa100\f0\fs22\cf2
+The application uses a simple two-tier serverless architecture:\par
+\pard\li360\fi-180\sa60\f0\fs22\cf2 1.\tab {\b Page Load (Read Flow):} When a user opens {\f1 index.html}, {\f1 script.js} checks {\f1 isGoogleSheetConfigured()}. If configured, {\f1 loadDonors()} sends an HTTP {\f1 GET} request to the Google Apps Script Web App URL ({\f1 /exec}). Apps Script executes {\f1 doGet()}, reads all rows from the {\f1 Donors} sheet (newest first), and returns JSON.\par
+\pard\li360\fi-180\sa60\f0\fs22\cf2 2.\tab {\b Donor Registration (Write Flow):} When the user submits {\f1 #donorForm}, {\f1 getFormPayload()} collects all form fields and {\f1 saveToGoogleSheet(donor)} sends an HTTP {\f1 POST} request with {\f1 Content-Type: text/plain;charset=utf-8}. Using {\f1 text/plain} avoids a browser CORS {\f1 OPTIONS} preflight request, which Google Apps Script does not handle.\par
+\pard\li360\fi-180\sa60\f0\fs22\cf2 3.\tab {\b Sheet Persistence:} {\f1 doPost(e)} acquires a script lock via {\f1 LockService.getScriptLock()} to prevent concurrent write conflicts, calls {\f1 getOrCreateSheet()} (creating the {\f1 Donors} tab and bold headers automatically if missing), and appends the donor row.\par
+\pard\li360\fi-180\sa140\f0\fs22\cf2 4.\tab {\b Instant UI Refresh:} After receiving {\f1 \{"status": "success"\}}, the frontend resets the form, shows a green confirmation banner, and calls {\f1 loadDonors()} to display the newly registered donor in the table.\par
+
+\pard\sb200\sa100\f0\fs28\b\cf1 6. Detailed Module Explanation\par
+
+\pard\sb120\sa60\f0\fs24\b\cf2 6.1 Frontend HTML ({\f1 index.html})\par
+\pard\sa100\f0\fs22\cf2
+The HTML file defines a clean, accessible single-page layout divided into six sections linked from a sticky navigation bar:\par
+\pard\li360\fi-180\sa50\f0\fs22\cf2 \bullet\tab {\b Home ({\f1 #home}):} Hero banner with call-to-action button and an inline SVG blood-drop/heart illustration (no external image dependencies).\par
+\pard\li360\fi-180\sa50\f0\fs22\cf2 \bullet\tab {\b About ({\f1 #about}):} Explains the mission of connecting donors with patients via Google Sheets.\par
+\pard\li360\fi-180\sa50\f0\fs22\cf2 \bullet\tab {\b Requirements & Did You Know ({\f1 #requirements}):} Lists standard eligibility criteria (age 18-65, weight >= 45 kg, fever-free, 3-month gap, haemoglobin >= 12.5 g/dL) and awareness facts.\par
+\pard\li360\fi-180\sa50\f0\fs22\cf2 \bullet\tab {\b Register Form ({\f1 #register}):} Collects Full Name, 10-digit Phone Number ({\f1 pattern="[0-9]\{10\}"}), Age (18-65), Blood Group (A+, A-, B+, B-, O+, O-, AB+, AB-), Email, Weight (45-250 kg), Height (100-250 cm), Donated Before (Yes/No), and Certificate Interest (Yes/No).\par
+\pard\li360\fi-180\sa50\f0\fs22\cf2 \bullet\tab {\b Registered Donors ({\f1 #donors}):} Responsive table displaying Name, Blood Group badge, Age, Phone, and Donated Before, paired with a Blood Group filter dropdown and Refresh button.\par
+\pard\li360\fi-180\sa100\f0\fs22\cf2 \bullet\tab {\b Contact Us ({\f1 #contact}):} Displays helpline phone ({\f1 9699760896}), email ({\f1 bloodportal@example.com}), and college address.\par
+
+\pard\sb120\sa60\f0\fs24\b\cf2 6.2 Styling ({\f1 style.css})\par
+\pard\sa100\f0\fs22\cf2
+Uses a medical crimson ({\f1 #c62828}) and soft blush ({\f1 #fff0f3}) color scheme with white elevated cards. CSS Grid ({\f1 .form-grid}, {\f1 .two-col}, {\f1 .radio-row}) arranges fields into two columns on desktop and automatically collapses to a single column below {\f1 650px} screen width for mobile phones. Status alerts ({\f1 .status-message.success} / {\f1 .error}) and connection badges ({\f1 .mode-badge.connected}) give immediate visual feedback.\par
+
+\pard\sb120\sa60\f0\fs24\b\cf2 6.3 Client-Side JavaScript ({\f1 script.js})\par
+\pard\li360\fi-180\sa50\f0\fs22\cf2 \bullet\tab {\b {\f1 isGoogleSheetConfigured()}:} Verifies {\f1 GOOGLE_SCRIPT_URL} starts with {\f1 https://script.google.com/} and is not the placeholder string.\par
+\pard\li360\fi-180\sa50\f0\fs22\cf2 \bullet\tab {\b {\f1 saveToGoogleSheet(donor)}:} Sends JSON payload via {\f1 fetch} POST and verifies {\f1 result.status === "success"}.\par
+\pard\li360\fi-180\sa50\f0\fs22\cf2 \bullet\tab {\b {\f1 renderDonors()}:} Filters {\f1 allDonors} by selected blood group and builds table rows safely using {\f1 document.createElement} and {\f1 textContent} to prevent XSS injection.\par
+\pard\li360\fi-180\sa100\f0\fs22\cf2 \bullet\tab {\b {\f1 getLocalDonors() / saveLocalDonor()}:} Provides offline Demo Mode storage under {\f1 localStorage} key {\f1 blood_donation_demo_donors}.\par
+
+\pard\sb120\sa60\f0\fs24\b\cf2 6.4 Google Apps Script Backend ({\f1 google-apps-script.js})\par
+\pard\sa100\f0\fs22\cf2
+Deployed inside the Google Sheet via {\b Extensions -> Apps Script} as a Web App ({\b Execute as: Me}, {\b Who has access: Anyone}). It manages the {\f1 Donors} worksheet with the following 10 columns:\par
+\trowd\trgaph108\trleft0
+\clcbpat5\cellx1400\clcbpat5\cellx3800\clcbpat5\cellx9360
+\pard\intbl\f0\fs20\b\cf1 Col\cell\pard\intbl\f0\fs20\b\cf1 Header Name\cell\pard\intbl\f0\fs20\b\cf1 Description\cell\row
+\trowd\trgaph108\trleft0
+\cellx1400\cellx3800\cellx9360
+\pard\intbl\f0\fs19\cf2 A\cell\pard\intbl\f0\fs19\b\cf2 Timestamp\cell\pard\intbl\f0\fs19\cf2 Date and time of registration.\cell\row
+\trowd\trgaph108\trleft0
+\cellx1400\cellx3800\cellx9360
+\pard\intbl\f0\fs19\cf2 B\cell\pard\intbl\f0\fs19\b\cf2 Full Name\cell\pard\intbl\f0\fs19\cf2 Donor's full name.\cell\row
+\trowd\trgaph108\trleft0
+\cellx1400\cellx3800\cellx9360
+\pard\intbl\f0\fs19\cf2 C\cell\pard\intbl\f0\fs19\b\cf2 Phone\cell\pard\intbl\f0\fs19\cf2 10-digit mobile contact number (converted to string on read).\cell\row
+\trowd\trgaph108\trleft0
+\cellx1400\cellx3800\cellx9360
+\pard\intbl\f0\fs19\cf2 D\cell\pard\intbl\f0\fs19\b\cf2 Age\cell\pard\intbl\f0\fs19\cf2 Donor age (18 to 65).\cell\row
+\trowd\trgaph108\trleft0
+\cellx1400\cellx3800\cellx9360
+\pard\intbl\f0\fs19\cf2 E\cell\pard\intbl\f0\fs19\b\cf2 Blood Group\cell\pard\intbl\f0\fs19\cf2 ABO/Rh group (A+, A-, B+, B-, O+, O-, AB+, AB-).\cell\row
+\trowd\trgaph108\trleft0
+\cellx1400\cellx3800\cellx9360
+\pard\intbl\f0\fs19\cf2 F\cell\pard\intbl\f0\fs19\b\cf2 Email\cell\pard\intbl\f0\fs19\cf2 Donor email address.\cell\row
+\trowd\trgaph108\trleft0
+\cellx1400\cellx3800\cellx9360
+\pard\intbl\f0\fs19\cf2 G\cell\pard\intbl\f0\fs19\b\cf2 Weight (kg)\cell\pard\intbl\f0\fs19\cf2 Body weight (minimum 45 kg).\cell\row
+\trowd\trgaph108\trleft0
+\cellx1400\cellx3800\cellx9360
+\pard\intbl\f0\fs19\cf2 H\cell\pard\intbl\f0\fs19\b\cf2 Height (cm)\cell\pard\intbl\f0\fs19\cf2 Donor height in centimeters.\cell\row
+\trowd\trgaph108\trleft0
+\cellx1400\cellx3800\cellx9360
+\pard\intbl\f0\fs19\cf2 I\cell\pard\intbl\f0\fs19\b\cf2 Donated Before\cell\pard\intbl\f0\fs19\cf2 Prior donation history (Yes / No).\cell\row
+\trowd\trgaph108\trleft0
+\cellx1400\cellx3800\cellx9360
+\pard\intbl\f0\fs19\cf2 J\cell\pard\intbl\f0\fs19\b\cf2 Certificate\cell\pard\intbl\f0\fs19\cf2 Whether donor wants a donation certificate (Yes / No).\cell\row
+
+\pard\sb200\sa100\f0\fs28\b\cf1 7. Deployment & Challenges Solved\par
+\pard\li360\fi-180\sa60\f0\fs22\cf2 \bullet\tab {\b CORS Preflight Bypass:} Google Apps Script does not reply to {\f1 OPTIONS} preflight requests. Sending {\f1 POST} payloads with {\f1 text/plain;charset=utf-8} keeps the request a simple CORS request so browsers submit directly.\par
+\pard\li360\fi-180\sa60\f0\fs22\cf2 \bullet\tab {\b Case-Sensitivity Fix ({\f1 Index.html} -> {\f1 index.html}):} Windows filenames are case-insensitive, whereas Linux servers on Vercel and GitHub Pages require lowercase {\f1 index.html}. Renaming via {\f1 git mv Index.html temp.html} then {\f1 git mv temp.html index.html} resolved the 404 deployment error.\par
+\pard\li360\fi-180\sa140\f0\fs22\cf2 \bullet\tab {\b Vercel Static Configuration:} {\f1 vercel.json} sets {\f1 "outputDirectory": "."} and security headers, while {\f1 .vercelignore} keeps backend scripts ({\f1 google-apps-script.js}) and documentation out of the public web bundle.\par
+
+\pard\sb200\sa100\f0\fs28\b\cf1 8. Conclusion & Future Scope\par
+\pard\sa120\f0\fs22\cf2
+This Blood Donation Portal demonstrates how a zero-cost, zero-server web application can deliver real cloud data persistence using only HTML, CSS, JavaScript, Google Sheets, and Vercel. Future enhancements can include city/location-based donor search, automated email confirmation via Apps Script {\f1 MailApp}, OTP phone verification, and an admin approval toggle in the spreadsheet.\par
+}

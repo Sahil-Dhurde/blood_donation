@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Blood Donation Portal - Register as a blood donor and find matching donors stored in Google Sheets.">
-    <title>Blood Donation Portal</title>
+    <meta name="description" content="Blood Donation Portal - Donate blood, save lives, and connect donors with those in need.">
+    <title>Home | Blood Donation Portal</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6 C32 6 12 28 12 42 C12 53 21 60 32 60 C43 60 52 53 52 42 C52 28 32 6 32 6 Z' fill='%23c62828'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="style.css">
 </head>
@@ -18,188 +18,76 @@
     </header>
 
     <nav>
-        <a href="#home">Home</a>
-        <a href="#about">About</a>
-        <a href="#requirements">Requirements</a>
-        <a href="#register">Register</a>
-        <a href="#donors">Find Donors</a>
-        <a href="#contact">Contact Us</a>
+        <a href="index.html" class="active">Home</a>
+        <a href="about.html">About</a>
+        <a href="requirements.html">Requirements</a>
+        <a href="register.html">Register</a>
+        <a href="donors.html">Find Donors</a>
+        <a href="contact.html">Contact Us</a>
     </nav>
 
     <main class="container">
 
-        <section id="home" class="hero">
+        <section class="hero card-hover">
             <div class="hero-text">
                 <h2>Donate Blood, Save Lives</h2>
-                <p>One donation can save up to three lives. Register as a donor today and help someone in need!</p>
-                <a href="#register" class="btn-link">Register as a Donor</a>
+                <p>One single blood donation can save up to three lives. Register as a donor today or search our live donor directory stored securely in Google Sheets.</p>
+                <div class="hero-actions">
+                    <a href="register.html" class="btn-link">Register as a Donor</a>
+                    <a href="donors.html" class="btn-outline">Find a Donor</a>
+                </div>
             </div>
             <div class="hero-illustration" aria-hidden="true">
-                <svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M60 12 C60 12 22 54 22 78 C22 99 39 112 60 112 C81 112 98 99 98 78 C98 54 60 12 60 12 Z"
-                        fill="#c62828" />
-                    <path d="M46 66 C46 58 55 54 60 61 C65 54 74 58 74 66 C74 75 60 85 60 85 C60 85 46 75 46 66 Z"
-                        fill="#ffffff" />
+                <svg viewBox="0 0 120 120" width="135" height="135" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M60 12 C60 12 22 54 22 78 C22 99 39 112 60 112 C81 112 98 99 98 78 C98 54 60 12 60 12 Z" fill="#c62828" />
+                    <path class="heart-inner" d="M46 66 C46 58 55 54 60 61 C65 54 74 58 74 66 C74 75 60 85 60 85 C60 85 46 75 46 66 Z" fill="#ffffff" />
                 </svg>
             </div>
         </section>
 
-        <section id="about">
-            <h2>About Us</h2>
-            <p>The Blood Donation Portal connects people who want to donate blood with those who need it. It stores
-                donor records directly in Google Sheets so coordinators and patients can find matching donors quickly.
-            </p>
-        </section>
-
-        <div class="two-col">
-            <section id="requirements">
-                <h2>Requirements to Donate</h2>
-                <ul>
-                    <li>Age between 18 and 65 years</li>
-                    <li>Weight at least 45 kg</li>
-                    <li>Healthy and free from fever</li>
-                    <li>At least 3 months gap since last donation</li>
-                    <li>Haemoglobin level of 12.5 g/dL or more</li>
-                </ul>
-            </section>
-
-            <section>
-                <h2>Did You Know?</h2>
-                <ul>
-                    <li>One donation can save up to three lives.</li>
-                    <li>Donating takes about 10 to 15 minutes.</li>
-                    <li>Your body replaces donated blood naturally.</li>
-                    <li>O- is the universal red cell donor group.</li>
-                </ul>
-            </section>
+        <div class="grid-3 reveal">
+            <div class="card stat-card card-hover">
+                <div class="stat-number">3 Lives</div>
+                <div class="stat-label">Can be saved from just one donation</div>
+            </div>
+            <div class="card stat-card card-hover">
+                <div class="stat-number">10-15 Min</div>
+                <div class="stat-label">Average time required to donate blood</div>
+            </div>
+            <div class="card stat-card card-hover">
+                <div class="stat-number">8 Groups</div>
+                <div class="stat-label">All ABO &amp; Rh blood groups supported</div>
+            </div>
         </div>
 
-        <section id="register">
-            <h2>Register as a Blood Donor</h2>
-            <p id="modeBadge" class="mode-badge">Checking connection...</p>
-
-            <form id="donorForm">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="fullName">Full Name</label>
-                        <input type="text" id="fullName" name="fullName" placeholder="Enter your full name" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="phone">Phone Number</label>
-                        <input type="tel" id="phone" name="phone" placeholder="10-digit mobile number"
-                            pattern="[0-9]{10}" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="age">Age (18 - 65)</label>
-                        <input type="number" id="age" name="age" min="18" max="65" placeholder="Enter age" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="bloodGroup">Blood Group</label>
-                        <select id="bloodGroup" name="bloodGroup" required>
-                            <option value="">Select Blood Group</option>
-                            <option value="A+">A+</option>
-                            <option value="A-">A-</option>
-                            <option value="B+">B+</option>
-                            <option value="B-">B-</option>
-                            <option value="O+">O+</option>
-                            <option value="O-">O-</option>
-                            <option value="AB+">AB+</option>
-                            <option value="AB-">AB-</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="email">Email</label>
-                        <input type="email" id="email" name="email" placeholder="Enter email address" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="weight">Weight (kg, min 45)</label>
-                        <input type="number" id="weight" name="weight" min="45" max="250"
-                            placeholder="Enter weight in kg" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="height">Height (cm)</label>
-                        <input type="number" id="height" name="height" min="100" max="250"
-                            placeholder="Enter height in cm" required>
-                    </div>
+        <div class="grid-3 reveal">
+            <div class="card quick-link-card card-hover">
+                <div>
+                    <h3>About Our Portal</h3>
+                    <p>Learn how this portal connects voluntary donors with patients quickly.</p>
                 </div>
-
-                <div class="radio-row">
-                    <div class="radio-group">
-                        <span class="group-label">Donated blood before?</span>
-                        <label class="radio-option"><input type="radio" name="donatedBefore" value="Yes" required>
-                            Yes</label>
-                        <label class="radio-option"><input type="radio" name="donatedBefore" value="No"> No</label>
-                    </div>
-
-                    <div class="radio-group">
-                        <span class="group-label">Interested in donation certificate?</span>
-                        <label class="radio-option"><input type="radio" name="certificate" value="Yes" required>
-                            Yes</label>
-                        <label class="radio-option"><input type="radio" name="certificate" value="No"> No</label>
-                    </div>
-                </div>
-
-                <button type="submit" id="submitBtn">Submit Registration</button>
-                <div id="formStatus" class="status-message" role="status" aria-live="polite"></div>
-            </form>
-        </section>
-
-        <section id="donors">
-            <div class="donors-header">
-                <h2>Registered Donors</h2>
-                <div class="donors-controls">
-                    <select id="filterBloodGroup" aria-label="Filter by Blood Group">
-                        <option value="ALL">All Blood Groups</option>
-                        <option value="A+">A+</option>
-                        <option value="A-">A-</option>
-                        <option value="B+">B+</option>
-                        <option value="B-">B-</option>
-                        <option value="O+">O+</option>
-                        <option value="O-">O-</option>
-                        <option value="AB+">AB+</option>
-                        <option value="AB-">AB-</option>
-                    </select>
-                    <button type="button" id="refreshBtn" class="btn-secondary">Refresh</button>
-                </div>
+                <a href="about.html">Read About Us &rarr;</a>
             </div>
-
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Blood Group</th>
-                            <th>Age</th>
-                            <th>Phone</th>
-                            <th>Donated Before</th>
-                        </tr>
-                    </thead>
-                    <tbody id="donorTableBody">
-                        <tr>
-                            <td colspan="5" class="empty-row">Loading donors...</td>
-                        </tr>
-                    </tbody>
-                </table>
+            <div class="card quick-link-card card-hover">
+                <div>
+                    <h3>Eligibility Rules</h3>
+                    <p>Check age, weight, and health requirements before donating.</p>
+                </div>
+                <a href="requirements.html">View Requirements &rarr;</a>
             </div>
-        </section>
-
-        <section id="contact">
-            <h2>Contact Us</h2>
-            <p><strong>Phone:</strong> 9699760896</p>
-            <p><strong>Email:</strong> bloodportal@example.com</p>
-            <p><strong>Address:</strong> Shri Sant Gajanan Maharaj College of Engineering, Shegaon</p>
-        </section>
+            <div class="card quick-link-card card-hover">
+                <div>
+                    <h3>Need Help?</h3>
+                    <p>Reach out to our college coordination team for emergencies or queries.</p>
+                </div>
+                <a href="contact.html">Contact Us &rarr;</a>
+            </div>
+        </div>
 
     </main>
 
     <footer>
-        Blood Donation Portal - College Mini Project
+        Blood Donation Portal - College Mini Project | Made by Sahil
     </footer>
 
     <script src="script.js"></script>

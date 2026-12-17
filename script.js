@@ -20,6 +20,7 @@ function isGoogleSheetConfigured() {
 }
 
 function updateConnectionBadge() {
+    if (!modeBadge) return;
     if (isGoogleSheetConfigured()) {
         modeBadge.textContent = "Connected to Google Sheets";
         modeBadge.classList.add("connected");
@@ -30,6 +31,7 @@ function updateConnectionBadge() {
 }
 
 function showStatus(message, type) {
+    if (!formStatus) return;
     formStatus.textContent = message;
     formStatus.className = `status-message ${type}`;
 }
@@ -85,7 +87,9 @@ async function saveToGoogleSheet(donor) {
 }
 
 function renderDonors() {
-    const selectedGroup = filterBloodGroup.value;
+    if (!donorTableBody) return;
+
+    const selectedGroup = filterBloodGroup ? filterBloodGroup.value : "ALL";
     const filtered = selectedGroup === "ALL"
         ? allDonors
         : allDonors.filter((donor) => donor.bloodGroup === selectedGroup);
@@ -130,6 +134,8 @@ function renderDonors() {
 }
 
 async function loadDonors() {
+    if (!donorTableBody) return;
+
     donorTableBody.innerHTML = `<tr><td colspan="5" class="empty-row">Loading donors...</td></tr>`;
 
     if (!isGoogleSheetConfigured()) {
@@ -151,35 +157,90 @@ async function loadDonors() {
     }
 }
 
-donorForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const donor = getFormPayload();
+if (donorForm) {
+    donorForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const donor = getFormPayload();
 
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Saving...";
-    formStatus.className = "status-message";
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Saving...";
+        formStatus.className = "status-message";
 
-    try {
-        if (isGoogleSheetConfigured()) {
-            await saveToGoogleSheet(donor);
-            showStatus("Registration successful! Your details were saved to Google Sheets.", "success");
-        } else {
-            saveLocalDonor(donor);
-            showStatus("Saved in Demo Mode (localStorage). Add your Google Apps Script URL in script.js to store in Google Sheets.", "success");
+        try {
+            if (isGoogleSheetConfigured()) {
+                await saveToGoogleSheet(donor);
+                showStatus("Registration successful! Your details were saved to Google Sheets.", "success");
+            } else {
+                saveLocalDonor(donor);
+                showStatus("Saved in Demo Mode (localStorage). Add your Google Apps Script URL in script.js to store in Google Sheets.", "success");
+            }
+
+            donorForm.reset();
+            await loadDonors();
+        } catch (error) {
+            showStatus(`Could not save registration: ${error.message}`, "error");
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Submit Registration";
         }
+    });
+}
 
-        donorForm.reset();
-        await loadDonors();
-    } catch (error) {
-        showStatus(`Could not save registration: ${error.message}`, "error");
-    } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Submit Registration";
+if (filterBloodGroup) {
+    filterBloodGroup.addEventListener("change", renderDonors);
+}
+
+if (refreshBtn) {
+    refreshBtn.addEventListener("click", loadDonors);
+}
+
+// Scroll reveal animation for cards and sections
+function initScrollReveal() {
+    const revealItems = document.querySelectorAll(".reveal");
+    if (!revealItems.length) return;
+
+    if (!("IntersectionObserver" in window)) {
+        revealItems.forEach((el) => el.classList.add("is-visible"));
+        return;
     }
-});
 
-filterBloodGroup.addEventListener("change", renderDonors);
-refreshBtn.addEventListener("click", loadDonors);
+    const observer = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("is-visible");
+                    observer.unobserve(entry.target);
+                }
+            });
+        },
+        { threshold: 0.1 }
+    );
+
+    revealItems.forEach((el) => observer.observe(el));
+}
+
+// Smooth page-fade transition when navigating between HTML pages
+function initPageTransitions() {
+    window.addEventListener("pageshow", () => {
+        document.body.classList.remove("page-leaving");
+    });
+
+    const navLinks = document.querySelectorAll("a[href$='.html']");
+    navLinks.forEach((link) => {
+        link.addEventListener("click", (event) => {
+            const href = link.getAttribute("href");
+            if (!href || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+            event.preventDefault();
+            document.body.classList.add("page-leaving");
+            setTimeout(() => {
+                window.location.href = href;
+            }, 180);
+        });
+    });
+}
 
 updateConnectionBadge();
 loadDonors();
+initScrollReveal();
+initPageTransitions();

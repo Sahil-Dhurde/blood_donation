@@ -219,6 +219,52 @@ function initScrollReveal() {
     revealItems.forEach((el) => observer.observe(el));
 }
 
+// Smooth 3D mouse-tracking tilt on .card-3d elements
+function init3DTilt() {
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion || "ontouchstart" in window) return;
+
+    const cards = document.querySelectorAll(".card-3d");
+    cards.forEach((card) => {
+        const maxTilt = card.classList.contains("hero") ? 5 : 8;
+
+        card.addEventListener("mousemove", (event) => {
+            const rect = card.getBoundingClientRect();
+            const x = (event.clientX - rect.left) / rect.width - 0.5;
+            const y = (event.clientY - rect.top) / rect.height - 0.5;
+            const rotateX = (-y * maxTilt).toFixed(2);
+            const rotateY = (x * maxTilt).toFixed(2);
+
+            card.style.transform = `perspective(950px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+        });
+
+        card.addEventListener("mouseleave", () => {
+            card.style.transform = "perspective(950px) rotateX(0deg) rotateY(0deg) translateY(0)";
+        });
+    });
+}
+
+// Interactive 3D mouse parallax on the Hero 3D Blood Orb stage
+function initHeroOrb3D() {
+    const stage = document.querySelector(".hero-3d-stage");
+    const hero = document.querySelector(".hero");
+    if (!stage || !hero) return;
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) return;
+
+    hero.addEventListener("mousemove", (event) => {
+        const rect = hero.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        stage.style.transform = `rotateX(${(-y * 18).toFixed(2)}deg) rotateY(${(x * 18).toFixed(2)}deg)`;
+    });
+
+    hero.addEventListener("mouseleave", () => {
+        stage.style.transform = "rotateX(0deg) rotateY(0deg)";
+    });
+}
+
 // Smooth page-fade transition when navigating between HTML pages
 function initPageTransitions() {
     window.addEventListener("pageshow", () => {
@@ -243,4 +289,6 @@ function initPageTransitions() {
 updateConnectionBadge();
 loadDonors();
 initScrollReveal();
+init3DTilt();
+initHeroOrb3D();
 initPageTransitions();
